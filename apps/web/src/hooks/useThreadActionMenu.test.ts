@@ -38,6 +38,10 @@ vi.mock("../components/CustomSnoozeDialog", () => ({ requestCustomSnooze: vi.fn(
 vi.mock("../fork/NestedThreadsDialog", () => ({
   chooseNestedRemoval: async () => ({ choice: "none", descendants: [] }),
 }));
+vi.mock("../fork/parkedThreadActions", () => ({
+  readThreadParked: () => null,
+  runParkedThreadMenuAction: async () => false,
+}));
 vi.mock("react", () => ({
   useCallback: (callback: unknown) => callback,
   useMemo: (factory: () => unknown) => factory(),

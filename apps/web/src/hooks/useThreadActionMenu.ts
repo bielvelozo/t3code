@@ -49,6 +49,7 @@ import { useClientSettings } from "./useSettings";
 import { canTurnThreadIntoProject, useThreadActions } from "./useThreadActions";
 import { chooseNestedRemoval } from "../fork/NestedThreadsDialog";
 import { removeWithNested } from "../fork/nestedThreadRemoval";
+import { readThreadParked, runParkedThreadMenuAction } from "../fork/parkedThreadActions";
 
 function failureToast(title: string, error: unknown) {
   toastManager.add(
@@ -151,6 +152,7 @@ export function useThreadActionMenu(input: {
         snoozePresets,
         canShareWithGuest,
         canTurnIntoProject: canTurnThreadIntoProject(threadRef),
+        parked: readThreadParked(threadRef, thread),
       });
       const clicked = await settlePromise(() => api.contextMenu.show(items, position));
       if (clicked._tag === "Failure" || clicked.value === null) return;
@@ -191,6 +193,7 @@ export function useThreadActionMenu(input: {
           failureToast(title, squashAtomCommandFailure(result));
         }
       };
+      if (await runParkedThreadMenuAction(threadRef, action)) return;
       switch (action) {
         case "find":
           onFind?.(threadRef);
