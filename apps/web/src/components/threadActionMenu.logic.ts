@@ -1,7 +1,10 @@
 import type { ContextMenuItem } from "@t3tools/contracts";
 import type { SnoozePreset } from "@t3tools/client-runtime/state/thread-settled";
 
+import { parkedThreadMenuItems, type ParkedThreadMenuId } from "../fork/parkedThreads.logic";
+
 export type ThreadActionMenuId =
+  | ParkedThreadMenuId
   | "find"
   | "new-thread-on-branch"
   | "filter-by-project"
@@ -97,6 +100,7 @@ export interface ThreadActionMenuState {
   /** A No project thread with its own folder, on a server that can promote it. */
   readonly canTurnIntoProject?: boolean;
   readonly canHideFromSidebar?: boolean;
+  readonly parked?: boolean | null;
 }
 
 /** Local navigation, read markers, and copying remain available to read-only clients. */
@@ -168,6 +172,7 @@ export function buildThreadActionMenuItems(
               },
         ]
       : []),
+    ...parkedThreadMenuItems(state.parked),
     { id: "rename", label: "Rename thread", icon: "pencil", separatorBefore: true },
     ...(state.supports.titleRegeneration
       ? [
